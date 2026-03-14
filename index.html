@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Sharp Edge Barbershop · 利刃理发店</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --cream: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --charcoal: #1e1e1e;
+    --mid: #2e2e2e;
+    --muted: #888;
+    --white: #fff;
+    --radius: 4px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--ink);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  /* ── LANGUAGE TOGGLE ── */
+  .lang-toggle {
+    display: flex; align-items: center;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 100px;
+    overflow: hidden;
+    padding: 3px;
+    gap: 2px;
+  }
+  .lang-btn {
+    background: none; border: none; cursor: pointer;
+    font-family: 'DM Sans', 'PingFang SC', sans-serif;
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: rgba(245,240,232,0.5);
+    padding: 5px 13px; border-radius: 100px;
+    transition: background 0.2s, color 0.2s;
+    white-space: nowrap;
+  }
+  .lang-btn.active {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 5%;
+    background: rgba(13,13,13,0.93);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    gap: 12px;
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+  .nav-center { display: flex; gap: 24px; list-style: none; }
+  .nav-center a {
+    text-decoration: none; color: var(--cream);
+    font-size: 0.8rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    opacity: 0.7; transition: opacity 0.2s, color 0.2s;
+  }
+  .nav-center a:hover { opacity: 1; color: var(--gold); }
+  @media (max-width: 680px) { .nav-center { display: none; } }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; position: relative; overflow: hidden;
+    padding: 130px 5% 80px;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background-image: url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=1600&auto=format&fit=crop&q=80');
+    background-size: cover; background-position: center;
+    filter: brightness(0.22) saturate(0.7); z-index: 0;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0; z-index: 1;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,168,76,0.10) 0%, transparent 70%),
+      linear-gradient(to bottom, rgba(13,13,13,0.3) 0%, rgba(13,13,13,0.65) 100%);
+    pointer-events: none;
+  }
+  .hero > *:not(.hero-bg) { position: relative; z-index: 2; }
+  .hero-eyebrow {
+    font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px;
+    opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.8rem, 13vw, 10rem);
+    line-height: 0.92; letter-spacing: 0.04em;
+    color: var(--cream); margin-bottom: 24px;
+    opacity: 0; animation: fadeUp 0.8s 0.4s forwards;
+  }
+  .hero h1 span { color: var(--gold); }
+  /* Chinese hero title style */
+  .hero-title-zh {
+    font-family: 'PingFang SC','Microsoft YaHei','Noto Serif SC',serif;
+    font-size: clamp(3rem, 10vw, 7rem);
+    font-weight: 700; letter-spacing: 0.15em;
+  }
+  .hero-tagline {
+    font-size: clamp(0.92rem, 2vw, 1.15rem);
+    color: rgba(245,240,232,0.55); font-weight: 300;
+    letter-spacing: 0.06em; max-width: 500px; margin-bottom: 48px;
+    opacity: 0; animation: fadeUp 0.8s 0.6s forwards;
+  }
+  .hero-cta {
+    display: inline-block; background: var(--gold); color: var(--ink);
+    text-decoration: none; font-weight: 600; font-size: 0.9rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 18px 48px; border-radius: var(--radius);
+    transition: background 0.25s, transform 0.2s;
+    opacity: 0; animation: fadeUp 0.8s 0.8s forwards;
+  }
+  .hero-cta:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .hero-scroll {
+    position: absolute; bottom: 32px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); animation: bounce 2s infinite;
+  }
+  .hero-scroll::after {
+    content: ''; width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+  }
+
+  /* ── SECTION SHARED ── */
+  section { padding: 96px 5%; }
+  .section-label {
+    font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+    letter-spacing: 0.05em; line-height: 1; margin-bottom: 14px;
+  }
+  .section-title-zh {
+    font-family: 'PingFang SC','Microsoft YaHei',sans-serif;
+    font-size: clamp(1.8rem, 4.5vw, 3.2rem);
+    font-weight: 700; letter-spacing: 0.1em;
+  }
+  .section-sub {
+    font-size: 0.93rem; color: rgba(245,240,232,0.5);
+    font-weight: 300; max-width: 500px; margin-bottom: 56px; line-height: 1.75;
+  }
+
+  /* ── SERVICES ── */
+  #services { background: var(--charcoal); }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .service-card {
+    background: var(--ink);
+    border: 1px solid rgba(201,168,76,0.12);
+    border-radius: var(--radius);
+    padding: 34px 26px; cursor: pointer; position: relative; overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .service-card::before {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+  }
+  .service-card:hover { border-color: rgba(201,168,76,0.4); transform: translateY(-4px); }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-icon { font-size: 1.8rem; margin-bottom: 18px; }
+  .service-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.35rem; letter-spacing: 0.08em; margin-bottom: 6px; color: var(--cream);
+  }
+  .service-name-zh {
+    font-family: 'PingFang SC','Microsoft YaHei',sans-serif;
+    font-size: 1.15rem; font-weight: 700; letter-spacing: 0.06em;
+  }
+  .service-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.6; margin-bottom: 22px; }
+  .service-footer { display: flex; align-items: center; justify-content: space-between; }
+  .service-price {
+    font-size: 1.5rem; font-family: 'Bebas Neue', sans-serif;
+    color: var(--gold); letter-spacing: 0.05em;
+  }
+  .service-price-zh {
+    font-family: 'PingFang SC','Microsoft YaHei',sans-serif;
+    font-weight: 700; font-size: 1.3rem;
+  }
+  .service-book-btn {
+    font-size: 0.73rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid rgba(201,168,76,0.4);
+    padding: 8px 16px; border-radius: var(--radius);
+    background: none; cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+  }
+  .service-book-btn:hover { background: var(--gold); color: var(--ink); }
+
+  /* ── GALLERY ── */
+  #gallery { background: var(--ink); }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: 220px 220px;
+    gap: 10px;
+  }
+  .gallery-item { border-radius: var(--radius); overflow: hidden; position: relative; background: var(--charcoal); }
+  .gallery-item:nth-child(1) { grid-column: 1 / 6; grid-row: 1 / 3; }
+  .gallery-item:nth-child(2) { grid-column: 6 / 9; grid-row: 1 / 2; }
+  .gallery-item:nth-child(3) { grid-column: 9 / 13; grid-row: 1 / 2; }
+  .gallery-item:nth-child(4) { grid-column: 6 / 9; grid-row: 2 / 3; }
+  .gallery-item:nth-child(5) { grid-column: 9 / 13; grid-row: 2 / 3; }
+  @media (max-width: 700px) {
+    .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .gallery-item { grid-column: auto !important; grid-row: auto !important; min-height: 160px; }
+  }
+  .gallery-img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.6s ease, filter 0.4s;
+    filter: grayscale(15%) brightness(0.9);
+  }
+  .gallery-item:hover .gallery-img { transform: scale(1.07); filter: grayscale(0%) brightness(1); }
+
+  /* ── LOCATION ── */
+  #location { background: var(--charcoal); }
+  .location-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  @media (max-width: 760px) { .location-inner { grid-template-columns: 1fr; } }
+  .map-placeholder {
+    background: var(--mid); border-radius: var(--radius);
+    min-height: 340px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px;
+    color: var(--cream); border: 1px solid rgba(201,168,76,0.15);
+    position: relative; overflow: hidden;
+  }
+  .map-placeholder::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: url('https://images.unsplash.com/photo-1486325212027-8081e485255e?w=900&auto=format&fit=crop&q=80');
+    background-size: cover; background-position: center;
+    filter: brightness(0.28) saturate(0.5);
+  }
+  .map-pin { font-size: 2.5rem; position: relative; z-index: 1; }
+  .map-label {
+    font-size: 0.88rem; letter-spacing: 0.18em; text-transform: uppercase;
+    font-weight: 600; position: relative; z-index: 1;
+  }
+  .map-embed-note { font-size: 0.72rem; opacity: 0.55; max-width: 220px; text-align: center; position: relative; z-index: 1; }
+  .location-info { display: flex; flex-direction: column; gap: 28px; }
+  .info-block h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.05rem; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 8px;
+  }
+  .info-block p { font-size: 0.91rem; color: rgba(245,240,232,0.65); line-height: 1.7; }
+  .hours-row {
+    display: flex; justify-content: space-between;
+    font-size: 0.87rem; padding: 8px 0;
+    border-bottom: 1px solid rgba(201,168,76,0.08);
+    color: rgba(245,240,232,0.7);
+  }
+  .hours-row:last-child { border-bottom: none; }
+  .hours-row .time { color: var(--gold); font-weight: 600; }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--ink); }
+  .contact-inner { max-width: 620px; }
+  .contact-channels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 40px; }
+  @media (max-width: 480px) { .contact-channels { grid-template-columns: 1fr; } }
+  .contact-btn {
+    display: flex; align-items: center; gap: 13px;
+    padding: 20px 22px; border-radius: var(--radius);
+    text-decoration: none; font-weight: 500; font-size: 0.93rem;
+    transition: transform 0.2s, filter 0.2s; cursor: pointer; border: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .contact-btn:hover { transform: translateY(-3px); filter: brightness(1.1); }
+  .contact-btn-icon { font-size: 1.35rem; }
+  .btn-whatsapp { background: #25D366; color: #fff; }
+  .btn-wechat   { background: #07C160; color: #fff; }
+  .btn-email    { background: var(--charcoal); color: var(--cream); border: 1px solid rgba(201,168,76,0.2); }
+  .btn-phone    { background: var(--gold); color: var(--ink); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    border-top: 1px solid rgba(201,168,76,0.1);
+    padding: 36px 5%;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+  }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.35rem; letter-spacing: 0.1em; color: var(--gold); }
+  .footer-copy { font-size: 0.76rem; color: var(--muted); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.87); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--charcoal); border: 1px solid rgba(201,168,76,0.22);
+    border-radius: 10px; padding: 40px 34px; max-width: 460px; width: 100%;
+    position: relative;
+    transform: translateY(28px) scale(0.97);
+    transition: transform 0.38s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.6);
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal-close {
+    position: absolute; top: 14px; right: 18px;
+    background: none; border: none; color: var(--muted);
+    font-size: 1.4rem; cursor: pointer; line-height: 1; transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--cream); }
+  .modal-eyebrow { font-size: 0.68rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem; letter-spacing: 0.06em; color: var(--cream); margin-bottom: 4px;
+  }
+  .modal-title-zh {
+    font-family: 'PingFang SC','Microsoft YaHei',sans-serif;
+    font-size: 1.5rem; font-weight: 700;
+  }
+  .modal-price { font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; color: var(--gold); margin-bottom: 26px; }
+  .modal-price-zh { font-family: 'PingFang SC','Microsoft YaHei',sans-serif; font-weight: 700; font-size: 1.4rem; }
+  .modal-divider { border: none; border-top: 1px solid rgba(201,168,76,0.12); margin-bottom: 24px; }
+  .modal-subtitle { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  .modal-channels { display: flex; flex-direction: column; gap: 11px; }
+  .modal-channel-btn {
+    display: flex; align-items: center; gap: 14px;
+    padding: 15px 18px; border-radius: var(--radius);
+    text-decoration: none; font-weight: 500; font-size: 0.93rem;
+    transition: transform 0.2s, filter 0.2s;
+    cursor: pointer; border: none;
+    font-family: 'DM Sans', sans-serif; width: 100%; text-align: left;
+  }
+  .modal-channel-btn:hover { transform: translateX(4px); filter: brightness(1.1); }
+  .modal-channel-btn .icon { font-size: 1.25rem; width: 30px; text-align: center; }
+  .modal-channel-btn .label { display: flex; flex-direction: column; }
+  .modal-channel-btn .label span:first-child { font-size: 0.92rem; font-weight: 600; }
+  .modal-channel-btn .label span:last-child { font-size: 0.73rem; opacity: 0.68; font-weight: 400; }
+  .whatsapp-modal-btn { background: #25D366; color: #fff; }
+  .wechat-modal-btn   { background: #07C160; color: #fff; }
+  .email-modal-btn    { background: var(--mid); color: var(--cream); }
+  .phone-modal-btn    { background: var(--gold); color: var(--ink); }
+  .wechat-info {
+    display: none; margin-top: 14px;
+    background: var(--mid); border-radius: var(--radius); padding: 18px; text-align: center;
+  }
+  .wechat-info.show { display: block; }
+  .wechat-qr {
+    width: 130px; height: 130px;
+    background: var(--ink); border: 2px solid rgba(201,168,76,0.2);
+    border-radius: 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; margin: 0 auto 10px;
+    color: var(--muted); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .wechat-qr span { font-size: 2rem; }
+  .wechat-id { font-size: 0.84rem; color: var(--cream); font-weight: 600; margin-bottom: 3px; }
+  .wechat-note { font-size: 0.73rem; color: var(--muted); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-6px); }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(26px);
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── LANGUAGE VISIBILITY ── */
+  [data-en]  { }
+  body.zh [data-en]  { display: none !important; }
+  body.zh [data-zh]  { display: block !important; }
+  body:not(.zh) [data-zh] { display: none !important; }
+
+  /* inline elements */
+  body.zh span[data-en]   { display: none !important; }
+  body.zh span[data-zh]   { display: inline !important; }
+  body:not(.zh) span[data-zh] { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo">利刃 · Sharp Edge</div>
+  <ul class="nav-center">
+    <li><a href="#services"><span data-en>Services</span><span data-zh>服务项目</span></a></li>
+    <li><a href="#gallery"><span data-en>Gallery</span><span data-zh>作品展示</span></a></li>
+    <li><a href="#location"><span data-en>Location</span><span data-zh>门店地址</span></a></li>
+    <li><a href="#contact"><span data-en>Contact</span><span data-zh>联系我们</span></a></li>
+  </ul>
+  <div class="lang-toggle">
+    <button class="lang-btn active" id="btnEn">EN</button>
+    <button class="lang-btn" id="btnZh">中文</button>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-eyebrow">
+    <span data-en>Est. 2015 · Premium Grooming</span>
+    <span data-zh>创立于2015年 · 专业理发</span>
+  </div>
+  <h1 data-en>The<br><span>Sharp</span><br>Edge</h1>
+  <h1 data-zh class="hero-title-zh"><span>利</span>刃<br>理发店</h1>
+  <p class="hero-tagline">
+    <span data-en>Precision cuts. Classic shaves. A chair you never want to leave.</span>
+    <span data-zh>精准剪裁，经典剃须，一把您不想离开的椅子。</span>
+  </p>
+  <a href="#services" class="hero-cta">
+    <span data-en>Book a Service</span>
+    <span data-zh>立即预约</span>
+  </a>
+  <div class="hero-scroll">
+    <span data-en>Scroll</span>
+    <span data-zh>滚动</span>
+  </div>
+</section>
+
+<!-- ── SERVICES ── -->
+<section id="services">
+  <p class="section-label reveal">
+    <span data-en>What We Offer</span><span data-zh>服务项目</span>
+  </p>
+  <h2 class="section-title reveal" data-en>Our Services</h2>
+  <h2 class="section-title section-title-zh reveal" data-zh>我们的服务</h2>
+  <p class="section-sub reveal">
+    <span data-en>Every cut is a conversation. Every shave a ritual. Click any service to book your appointment.</span>
+    <span data-zh>每一次剪发都是一次交流，每一次剃须都是一种仪式。点击任意服务即可预约。</span>
+  </p>
+  <div class="services-grid" id="servicesGrid"></div>
+</section>
+
+<!-- ── GALLERY ── -->
+<section id="gallery">
+  <p class="section-label reveal">
+    <span data-en>The Work</span><span data-zh>作品展示</span>
+  </p>
+  <h2 class="section-title reveal" data-en>Gallery</h2>
+  <h2 class="section-title section-title-zh reveal" data-zh>作品展览</h2>
+  <p class="section-sub reveal">
+    <span data-en>Real results from real clients. Craftsmanship you can see.</span>
+    <span data-zh>真实顾客，真实效果，看得见的工艺。</span>
+  </p>
+  <div class="gallery-grid reveal">
+    <div class="gallery-item">
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=900&auto=format&fit=crop&q=80" alt="Classic haircut" loading="lazy" onerror="this.parentElement.style.background='var(--mid)'">
+    </div>
+    <div class="gallery-item">
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=700&auto=format&fit=crop&q=80" alt="Precision fade" loading="lazy" onerror="this.parentElement.style.background='var(--mid)'">
+    </div>
+    <div class="gallery-item">
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=700&auto=format&fit=crop&q=80" alt="Hot towel shave" loading="lazy" onerror="this.parentElement.style.background='var(--mid)'">
+    </div>
+    <div class="gallery-item">
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=700&auto=format&fit=crop&q=80" alt="Beard trim" loading="lazy" onerror="this.parentElement.style.background='var(--mid)'">
+    </div>
+    <div class="gallery-item">
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1512690459411-b9245aed614b?w=700&auto=format&fit=crop&q=80" alt="Barbershop interior" loading="lazy" onerror="this.parentElement.style.background='var(--mid)'">
+    </div>
+  </div>
+</section>
+
+<!-- ── LOCATION ── -->
+<section id="location">
+  <p class="section-label reveal">
+    <span data-en>Find Us</span><span data-zh>门店地址</span>
+  </p>
+  <h2 class="section-title reveal" data-en>Location</h2>
+  <h2 class="section-title section-title-zh reveal" data-zh>如何到达</h2>
+  <div class="location-inner">
+    <div class="map-placeholder reveal">
+      <div class="map-pin">📍</div>
+      <div class="map-label">
+        <span data-en>123 Main Street</span>
+        <span data-zh>某某路123号</span>
+      </div>
+      <div class="map-embed-note">
+        <span data-en>Replace with a Google Maps embed</span>
+        <span data-zh>此处可嵌入高德/百度地图</span>
+      </div>
+    </div>
+    <div class="location-info reveal">
+      <div class="info-block">
+        <h3><span data-en>Address</span><span data-zh>地址</span></h3>
+        <p>
+          <span data-en>123 Main Street<br>Your City, 000000</span>
+          <span data-zh>某市某区某路123号<br>邮编：000000</span>
+        </p>
+      </div>
+      <div class="info-block">
+        <h3><span data-en>Hours</span><span data-zh>营业时间</span></h3>
+        <div class="hours-row">
+          <span class="day"><span data-en>Monday – Friday</span><span data-zh>周一至周五</span></span>
+          <span class="time">9:00 – 19:00</span>
+        </div>
+        <div class="hours-row">
+          <span class="day"><span data-en>Saturday</span><span data-zh>周六</span></span>
+          <span class="time">9:00 – 18:00</span>
+        </div>
+        <div class="hours-row">
+          <span class="day"><span data-en>Sunday</span><span data-zh>周日</span></span>
+          <span class="time">10:00 – 16:00</span>
+        </div>
+      </div>
+      <div class="info-block">
+        <h3><span data-en>Phone</span><span data-zh>电话</span></h3>
+        <p>+86 138 0000 0000</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="contact-inner">
+    <p class="section-label reveal">
+      <span data-en>Get In Touch</span><span data-zh>联系我们</span>
+    </p>
+    <h2 class="section-title reveal" data-en>Contact Us</h2>
+    <h2 class="section-title section-title-zh reveal" data-zh>预约 &amp; 联系</h2>
+    <p class="section-sub reveal">
+      <span data-en>Walk-ins welcome. Appointments guaranteed. Reach out on your favourite platform.</span>
+      <span data-zh>欢迎直接上门，也可提前预约。选择您常用的方式联系我们。</span>
+    </p>
+    <div class="contact-channels reveal">
+      <a class="contact-btn btn-whatsapp" href="https://wa.me/PHONENUMBER?text=Hello%20I%20want%20to%20book%20a%20service" target="_blank">
+        <span class="contact-btn-icon">💬</span>
+        <span data-en>WhatsApp</span><span data-zh>WhatsApp</span>
+      </a>
+      <a class="contact-btn btn-wechat" href="#" id="contactWechat">
+        <span class="contact-btn-icon">💚</span>
+        <span data-en>WeChat</span><span data-zh>微信</span>
+      </a>
+      <a class="contact-btn btn-email" href="mailto:your@email.com?subject=Booking&body=Hello%20I%20want%20to%20book%20a%20service">
+        <span class="contact-btn-icon">✉️</span>
+        <span data-en>Email Us</span><span data-zh>发送邮件</span>
+      </a>
+      <a class="contact-btn btn-phone" href="tel:+8613800000000">
+        <span class="contact-btn-icon">📞</span>
+        <span data-en>Call Now</span><span data-zh>立即拨打</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── */-->
+<footer>
+  <div class="footer-logo">Sharp Edge · 利刃理发店</div>
+  <div class="footer-copy">
+    <span data-en>© 2025 The Sharp Edge Barbershop. All rights reserved.</span>
+    <span data-zh>© 2025 利刃理发店 版权所有</span>
+  </div>
+</footer>
+
+<!-- ── BOOKING MODAL ── -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <div class="modal-eyebrow">
+      <span data-en>Book Appointment</span><span data-zh>预约服务</span>
+    </div>
+    <div class="modal-title" id="modalServiceName" data-en></div>
+    <div class="modal-title modal-title-zh" id="modalServiceNameZh" data-zh></div>
+    <div class="modal-price" id="modalServicePrice"></div>
+    <hr class="modal-divider">
+    <div class="modal-subtitle">
+      <span data-en>Choose how to book</span><span data-zh>选择预约方式</span>
+    </div>
+    <div class="modal-channels">
+      <a class="modal-channel-btn whatsapp-modal-btn" id="modalWhatsApp" href="#" target="_blank">
+        <span class="icon">💬</span>
+        <span class="label">
+          <span>WhatsApp</span>
+          <span data-en>Send a message instantly</span><span data-zh>立即发送消息</span>
+        </span>
+      </a>
+      <button class="modal-channel-btn wechat-modal-btn" id="modalWechatBtn">
+        <span class="icon">💚</span>
+        <span class="label">
+          <span><span data-en>WeChat</span><span data-zh>微信</span></span>
+          <span data-en>View ID &amp; QR code</span><span data-zh>查看微信号和二维码</span>
+        </span>
+      </button>
+      <a class="modal-channel-btn email-modal-btn" id="modalEmail" href="#">
+        <span class="icon">✉️</span>
+        <span class="label">
+          <span><span data-en>Email</span><span data-zh>邮件</span></span>
+          <span data-en>Send booking request</span><span data-zh>发送预约申请</span>
+        </span>
+      </a>
+      <a class="modal-channel-btn phone-modal-btn" href="tel:+8613800000000">
+        <span class="icon">📞</span>
+        <span class="label">
+          <span><span data-en>Call Us</span><span data-zh>拨打电话</span></span>
+          <span>+86 138 0000 0000</span>
+        </span>
+      </a>
+    </div>
+    <div class="wechat-info" id="wechatInfo">
+      <div class="wechat-qr"><span>🟩</span>
+        <span data-en>QR Code Placeholder</span>
+        <span data-zh>二维码占位</span>
+      </div>
+      <div class="wechat-id">
+        <span data-en>WeChat ID: SharpEdgeBarber</span>
+        <span data-zh>微信号：SharpEdgeBarber</span>
+      </div>
+      <div class="wechat-note">
+        <span data-en>Scan the QR code or search our WeChat ID</span>
+        <span data-zh>扫描二维码或搜索微信号添加我们</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ════════════════════════════════
+     LANGUAGE DATA
+  ════════════════════════════════ */
+  var services = [
+    {
+      icon: '✂️',
+      nameEn: 'Classic Haircut',   nameZh: '经典剪发',
+      descEn: 'A timeless cut styled to your shape and face. Includes consultation, wash & finish.',
+      descZh: '根据您的脸型量身定制，包含咨询、洗发与造型。',
+      priceEn: '¥180',  priceZh: '180元',
+      durationEn: '45 min', durationZh: '45分钟'
+    },
+    {
+      icon: '🪒',
+      nameEn: 'Hot Towel Shave',   nameZh: '热毛巾剃须',
+      descEn: 'Traditional straight-razor shave with steamed towel and premium balm.',
+      descZh: '传统直刀剃须，配合热毛巾蒸敷和高级护肤膏。',
+      priceEn: '¥260',  priceZh: '260元',
+      durationEn: '40 min', durationZh: '40分钟'
+    },
+    {
+      icon: '💈',
+      nameEn: 'Fade & Style',      nameZh: '渐变造型',
+      descEn: 'Precision skin or taper fade with custom styling. Our most popular service.',
+      descZh: '精准皮肤或锥形渐变，搭配个性造型，最受欢迎的服务。',
+      priceEn: '¥220',  priceZh: '220元',
+      durationEn: '50 min', durationZh: '50分钟'
+    },
+    {
+      icon: '✂️',
+      nameEn: 'Beard Trim & Shape', nameZh: '胡须修剪',
+      descEn: 'Crisp beard line-up, shaping and conditioning oil finish.',
+      descZh: '整齐的胡须轮廓修整、塑形，以及护理精油收尾。',
+      priceEn: '¥150',  priceZh: '150元',
+      durationEn: '30 min', durationZh: '30分钟'
+    },
+    {
+      icon: '👑',
+      nameEn: 'Full Groom Package', nameZh: '全套造型套餐',
+      descEn: 'Haircut + hot shave + beard sculpt. The full experience from top to finish.',
+      descZh: '剪发 + 热毛巾剃须 + 胡须塑形，一站式完整体验。',
+      priceEn: '¥480',  priceZh: '480元',
+      durationEn: '90 min', durationZh: '90分钟'
+    },
+    {
+      icon: '👦',
+      nameEn: "Kids Cut",           nameZh: '儿童剪发',
+      descEn: 'Gentle, fun cuts for children under 12. Patient hands and quick finishes.',
+      descZh: '专为12岁以下儿童设计，温和有趣，手法耐心，完成迅速。',
+      priceEn: '¥120',  priceZh: '120元',
+      durationEn: '30 min', durationZh: '30分钟'
+    }
+  ];
+
+  /* ════════════════════════════════
+     SCROLL REVEAL — defined FIRST
+  ════════════════════════════════ */
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(function(el) { observer.observe(el); });
+
+  /* ════════════════════════════════
+     RENDER SERVICE CARDS
+  ════════════════════════════════ */
+  var grid = document.getElementById('servicesGrid');
+  services.forEach(function(s) {
+    var card = document.createElement('div');
+    card.className = 'service-card reveal';
+    card.innerHTML =
+      '<div class="service-icon">' + s.icon + '</div>' +
+      '<div class="service-name" data-en>' + s.nameEn + '</div>' +
+      '<div class="service-name service-name-zh" data-zh>' + s.nameZh + '</div>' +
+      '<div class="service-desc">' +
+        '<span data-en>' + s.descEn + '</span>' +
+        '<span data-zh>' + s.descZh + '</span>' +
+      '</div>' +
+      '<div class="service-footer">' +
+        '<div class="service-price">' +
+          '<span class="service-price" data-en>' + s.priceEn + '</span>' +
+          '<span class="service-price service-price-zh" data-zh>' + s.priceZh + '</span>' +
+        '</div>' +
+        '<button class="service-book-btn">' +
+          '<span data-en>Book →</span>' +
+          '<span data-zh>预约 →</span>' +
+        '</button>' +
+      '</div>';
+    card.addEventListener('click', function() { openModal(s); });
+    grid.appendChild(card);
+    observer.observe(card);
+  });
+
+  /* ════════════════════════════════
+     LANGUAGE TOGGLE
+  ════════════════════════════════ */
+  var isZh = false;
+  var btnEn = document.getElementById('btnEn');
+  var btnZh = document.getElementById('btnZh');
+
+  function setLang(zh) {
+    isZh = zh;
+    if (zh) {
+      document.body.classList.add('zh');
+      document.documentElement.lang = 'zh';
+      btnZh.classList.add('active');
+      btnEn.classList.remove('active');
+    } else {
+      document.body.classList.remove('zh');
+      document.documentElement.lang = 'en';
+      btnEn.classList.add('active');
+      btnZh.classList.remove('active');
+    }
+  }
+
+  btnEn.addEventListener('click', function() { setLang(false); });
+  btnZh.addEventListener('click', function() { setLang(true); });
+
+  /* ════════════════════════════════
+     MODAL
+  ════════════════════════════════ */
+  var overlay   = document.getElementById('modalOverlay');
+  var WA_NUM    = 'PHONENUMBER';
+  var EMAIL_ADR = 'your@email.com';
+
+  function openModal(s) {
+    document.getElementById('modalServiceName').textContent    = s.nameEn;
+    document.getElementById('modalServiceNameZh').textContent  = s.nameZh;
+    document.getElementById('modalServicePrice').textContent   = isZh
+      ? s.priceZh + ' · ' + s.durationZh
+      : s.priceEn + ' · ' + s.durationEn;
+
+    var msgEn = encodeURIComponent('Hello, I want to book the "' + s.nameEn + '" service (' + s.priceEn + ').');
+    var msgZh = encodeURIComponent('您好，我想预约"' + s.nameZh + '"服务（' + s.priceZh + '）。');
+    var msg   = isZh ? msgZh : msgEn;
+
+    document.getElementById('modalWhatsApp').href = 'https://wa.me/' + WA_NUM + '?text=' + msg;
+    document.getElementById('modalEmail').href    = 'mailto:' + EMAIL_ADR + '?subject=Booking: ' + s.nameEn + '&body=' + msg;
+
+    document.getElementById('wechatInfo').classList.remove('show');
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  overlay.addEventListener('click', function(e) { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+
+  document.getElementById('modalWechatBtn').addEventListener('click', function() {
+    document.getElementById('wechatInfo').classList.toggle('show');
+  });
+
+  document.getElementById('contactWechat').addEventListener('click', function(e) {
+    e.preventDefault();
+    var msg = isZh
+      ? '微信号：SharpEdgeBarber\n\n请在微信中搜索该账号，或到店扫描二维码。'
+      : 'WeChat ID: SharpEdgeBarber\n\nSearch for us in WeChat or scan our QR code in store.';
+    alert(msg);
+  });
+</script>
+</body>
+</html>
